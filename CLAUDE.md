@@ -38,8 +38,9 @@ backdating a batch, spread the real directory dates naturally across the months 
 shows a gradual cadence, and confirm the spread with the user before writing all the posts.
 
 **Wire every post into the indexes.** Add to `/blog/index.html` newest-first, under the year
-header (`<h2>2026</h2>`), format
-`<li><a href="/blog/<date>/<slug>.html"><time>YYYY-MM</time> Title</a></li>`. For a tool, also
+header (`<h2>2026</h2>`) in the `<ul class="post-list">`, format
+`<li><time datetime="YYYY-MM-DD">YYYY-MM</time> <a href="/blog/<date>/<slug>.html">Title</a></li>`.
+Peace Corps Mali posts live on `/peace-corps.html` instead of `/blog/index.html`. For a tool, also
 add it to `/tools/index.html` under the right category `<h2>…</h2>` header
 (Startup &amp; Commissioning, Hydraulics &amp; Pumping, Quantities &amp; Ordering, Field QC
 &amp; Testing, Safety/Compliance/Tracking, Controls &amp; Networking, Hydrology &amp;

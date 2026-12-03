@@ -1,6 +1,7 @@
 :root {
   --bg-color: #ffffff;
   --text-color: #333333;
+  --muted-color: #595959;
   --link-color: #0056b3;
   --link-visited: #144f5a;
   --link-hover: #982c61;
@@ -12,6 +13,7 @@
   :root {
     --bg-color: #1a1a1a;
     --text-color: #e0e0e0;
+    --muted-color: #a8a8a8;
     --link-color: #66b3ff;
     --link-visited: #b39ddb;
     --link-hover: #ff80b5;
@@ -83,13 +85,135 @@ img {
   height: auto;
 }
 
+/* Site header and zero-JS navigation */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.site-title {
+  font-weight: 700;
+  font-size: 1.15em;
+  letter-spacing: 0.02em;
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.site-title:visited {
+  color: var(--text-color);
+}
+
+.site-title:hover {
+  color: var(--link-color);
+  border-bottom: none;
+}
+
+.site-header nav ul,
 nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 0.4rem 1.25rem;
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+.site-header nav li {
+  margin-bottom: 0;
+}
+
+.site-header nav a[aria-current="page"] {
+  font-weight: 700;
+  color: var(--text-color);
+  border-bottom: 2px solid var(--link-color);
+  padding-bottom: 0.15rem;
+}
+
+/* Callouts and dated post lists */
+.callout {
+  background-color: var(--surface-color);
+  border-left: 4px solid var(--link-color);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 4px;
+}
+
+.callout > :first-child {
+  margin-top: 0;
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+.post-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.post-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.85rem;
+  align-items: baseline;
+  margin-bottom: 0.6rem;
+}
+
+article > header {
+  margin-bottom: 1.5rem;
+}
+
+article > header h1 {
+  margin-bottom: 0.4rem;
+}
+
+article > header time {
+  display: block;
+  font-size: 0.9em;
+  color: var(--muted-color);
+}
+
+.post-list time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  color: var(--muted-color);
+  flex-shrink: 0;
+}
+
+/* Zero-JS responsive photo gallery */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+.photo-grid figure {
+  margin: 0;
+}
+
+.photo-grid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 0.4rem;
+  border-radius: 3px;
+}
+
+.photo-grid figcaption {
+  font-size: 0.85em;
+  color: var(--muted-color);
+  line-height: 1.4;
+}
+
+footer {
+  margin-top: 3rem;
 }
 
 pre {
