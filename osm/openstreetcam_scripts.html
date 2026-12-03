@@ -1,43 +1,55 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="https://fonts.xz.style/serve/inter.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@exampledev/new.css@1.1.2/new.min.css">
-    <title>MDS</title>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>OpenStreetCam Upload Scripts | MDS</title>
+
+    <link rel="stylesheet" href="/sakura.css" type="text/css">
+    <link rel="stylesheet" href="/style.css" type="text/css">
+
+    <script data-goatcounter="https://mds08011.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </head>
 <body>
-    <nav>
-        <ul style="display: flex; list-style: none; padding: 0; gap: 1rem; margin: 0;">
-            <li><a href="/">Home</a></li>
-            <li><a href="/blog/">Blog</a></li>
-            <li><a href="/tools/">Tools</a></li>
-            <li><a href="/contact.html">Contact</a></li>
-            <li><a href="https://github.com/mds08011/mds08011.github.io">GitHub</a></li>
-        </ul>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/blog/">Blog</a></li>
+                <li><a href="/tools/">Tools</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="https://github.com/mds08011/mds08011.github.io">GitHub</a></li>
+            </ul>
+            <hr>
+        </nav>
+    </header>
+
+    <main>
+        <h1>OpenStreetCam Upload Scripts</h1>
+        <h2 id="linux-upload">Linux Upload</h2>
+        <pre><code>cd /path_to_scripts/osc_tools
+
+# help
+python osc_tools.py -h
+
+# help for upload
+python osc_tools.py upload -h
+
+# upload all sequences from ~/OSC_sequences folder
+python osc_tools.py upload -p ~/OSC_sequences</code></pre>
+        <h2 id="windows-upload">Windows Upload</h2>
+        <p>Switch to C Drive:</p>
+        <p><code>C:</code></p>
+        <p>Change to script:</p>
+        <p><code>cd C:\Users\msmith\Desktop\upload-scripts-master\upload-scripts-master</code></p>
+        <p>Upload all sequences in [path_to_folder]:</p>
+        <p><code>python osc_tools.py upload -p Z:\Malcolm\OSM\Photos\Phone\2019-10-07</code></p>
+    </main>
+
+    <footer>
         <hr>
-    </nav>
-    <p>Placeholder Page</p>
-    <h4 id="linux-upload">Linux Upload</h4>
-    <pre><code>cd /path_to_scripts/osc_tools
-    
-    # help
-    python osc_tools.py -h
-    
-    # help for upload
-    python osc_tools.py upload -h
-    
-    # upload all sequences from ~/OSC_sequences folder
-    python osc_tools.py upload -p ~/OSC_seqences
-    </code></pre>
-    <h4 id="windows-upload">Windows Upload</h4>
-    <p>Switch to C Drive:</p>
-    <p><code>C:</code></p>
-    <p>Change to script:</p>
-    <p><code>cd C:\Users\msmith\Desktop\upload-scripts-master\upload-scripts-master</code></p>
-    <p>Upload all sequences in [path_to_folder]:</p>
-    <p><code>python osc_tools.py upload -p Z:\Malcolm\OSM\Photos\Phone\2019-10-07</code></p>
-    <h4 id="gui-uploader-bearingheading">GUI Uploader Bearing/Heading</h4>
-    </body>
-    </html>
+        <p><sub>Minimalist, privacy-conscious analytics are implemented for this site and <a href="https://mds08011.goatcounter.com">publicly viewable</a>.<br>
+        This website's source code is open and available on <a href="https://github.com/mds08011/mds08011.github.io">GitHub</a>.</sub></p>
+    </footer>
+</body>
+</html>

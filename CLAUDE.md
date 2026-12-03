@@ -13,7 +13,7 @@ directory date is the stable sort key; the slug usually matches the tool's filen
 **Posts are full standalone HTML pages, not `<main>` fragments.** (This supersedes the
 README's "content inside `<main>` only" line, which describes an older intent — every real
 post is a complete page.) Copy the skeleton from a recent post like
-`blog/2026-07-07/tiff-orientation.html`: `sakura.css` + `/style.css`, the goatcounter
+`blog/2026-01-17/tiff-orientation.html`: `sakura.css` + `/style.css`, the goatcounter
 script, the shared `<nav>` header, then `<main><article><header><h1>…</h1>
 <time datetime="…">…</time></header> …content… </article></main>`, then the shared footer.
 
@@ -38,9 +38,9 @@ backdating a batch, spread the real directory dates naturally across the months 
 shows a gradual cadence, and confirm the spread with the user before writing all the posts.
 
 **Wire every post into the indexes.** Add to `/blog/index.html` newest-first, under the year
-header (`<h4><strong>2026</strong></h4>`), format
+header (`<h2>2026</h2>`), format
 `<li><a href="/blog/<date>/<slug>.html"><time>YYYY-MM</time> Title</a></li>`. For a tool, also
-add it to `/tools/index.html` under the right category `<h4><strong>…</strong></h4>` header
+add it to `/tools/index.html` under the right category `<h2>…</h2>` header
 (Startup &amp; Commissioning, Hydraulics &amp; Pumping, Quantities &amp; Ordering, Field QC
 &amp; Testing, Safety/Compliance/Tracking, Controls &amp; Networking, Hydrology &amp;
 Drainage, GIS &amp; Mapping, Web Utilities).

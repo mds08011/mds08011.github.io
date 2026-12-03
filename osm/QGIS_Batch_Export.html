@@ -1,40 +1,54 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-    <link rel="stylesheet" href="https://fonts.xz.style/serve/inter.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@exampledev/new.css@1.1.2/new.min.css">
-    <title>MDS</title>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>QGIS Batch Export | MDS</title>
+
+    <link rel="stylesheet" href="/sakura.css" type="text/css">
+    <link rel="stylesheet" href="/style.css" type="text/css">
+
+    <script data-goatcounter="https://mds08011.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </head>
 <body>
-    <nav>
-        <ul style="display: flex; list-style: none; padding: 0; gap: 1rem; margin: 0;">
-            <li><a href="/">Home</a></li>
-            <li><a href="/blog/">Blog</a></li>
-            <li><a href="/tools/">Tools</a></li>
-            <li><a href="/contact.html">Contact</a></li>
-            <li><a href="https://github.com/mds08011/mds08011.github.io">GitHub</a></li>
-        </ul>
-        <hr>
-    </nav>
-    <p>Placeholder Page</p>
-    <ol type="1">
-        <li><p>Create a folder to store your Shapefiles there.</p></li>
-        <li><p>In QGIS, open the QGIS Python console.</p></li>
-        <li><p>Write the following line, editing the right hand side to match the full path to your folder (make sure you include the trailing slash/backslash):</p></li>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/blog/">Blog</a></li>
+                <li><a href="/tools/">Tools</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="https://github.com/mds08011/mds08011.github.io">GitHub</a></li>
+            </ul>
+            <hr>
+        </nav>
+    </header>
+
+    <main>
+        <h1>QGIS Batch Export</h1>
+        <ol>
+            <li><p>Create a folder to store your Shapefiles there.</p></li>
+            <li><p>In QGIS, open the QGIS Python console.</p></li>
+            <li><p>Write the following line, editing the right-hand side to match the full path to your folder (make sure you include the trailing slash/backslash):</p></li>
         </ol>
         <p><code>myDir = 'C:\\Users\\msmith\\Downloads\\TestExport\\'</code></p>
-        <ol start="4" type="1">
-        <li><p>Press Enter.</p></li>
-        <li><p>Copy the following lines to the QGIS Python console:</p></li>
+        <ol start="4">
+            <li><p>Press Enter.</p></li>
+            <li><p>Copy the following lines to the QGIS Python console:</p></li>
         </ol>
         <pre><code>for vLayer in iface.mapCanvas().layers():
-            QgsVectorFileWriter.writeAsVectorFormat( vLayer, 
-                myDir + vLayer.name() + &quot;.shp&quot;, &quot;utf-8&quot;, 
-                vLayer.crs(), &quot;ESRI Shapefile&quot; )</code></pre>
-        <ol start="6" type="1">
-        <li>Press Enter a couple of times.</li>
+    QgsVectorFileWriter.writeAsVectorFormat(vLayer,
+        myDir + vLayer.name() + ".shp", "utf-8",
+        vLayer.crs(), "ESRI Shapefile")</code></pre>
+        <ol start="6">
+            <li>Press Enter a couple of times.</li>
         </ol>
-    </body>
-    </html>
+    </main>
+
+    <footer>
+        <hr>
+        <p><sub>Minimalist, privacy-conscious analytics are implemented for this site and <a href="https://mds08011.goatcounter.com">publicly viewable</a>.<br>
+        This website's source code is open and available on <a href="https://github.com/mds08011/mds08011.github.io">GitHub</a>.</sub></p>
+    </footer>
+</body>
+</html>

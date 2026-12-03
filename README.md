@@ -37,7 +37,7 @@ To maintain uniformity and technical rigor, all future blog posts and tools must
 ## License
 
 [![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-yellow.svg)](https://www.gnu.org/licenses/quick-guide-gplv3.html)
-[GNU General Public License v3.0](https://github.com/mds08011/mds08011.github.io/blob/master/LICENSE)
+[GNU General Public License v3.0](https://github.com/mds08011/mds08011.github.io/blob/main/LICENSE)
 
 ## Appendix
 
