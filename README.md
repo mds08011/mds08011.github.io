@@ -23,6 +23,7 @@ To maintain uniformity and technical rigor, all future blog posts and tools must
   - Long terminal log outputs or dense troubleshooting sequences must be encapsulated using native `<details>` and `<summary>` tags.
 - **Page Weight:** Pages should load on a slow 2G connection. Photos are resized to 1280 px on the long edge at JPEG quality 75, with metadata stripped, before they are committed.
 - **Media Handling:** Image placeholders must be wrapped within a `<figure>` tag, include a descriptive `<figcaption>`, and enforce the `loading="lazy"` attribute.
+- **Feed:** `/feed.xml` is an Atom feed of every post on `/blog/index.html`. After adding or editing a listed post, run `python3 scripts/build-feed.py` and commit the regenerated file with it.
 - **Citation Standard (TexLive Format):** Hyperlinks must never be embedded inline within the primary text. Bracketed footnotes (e.g., [1]) must be used in the body, accompanied by a dedicated References section at the document's terminus containing the explicit URLs.
 
 ---

@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>MDS</title>
+  <subtitle>Technical notes, open-source tools and side projects.</subtitle>
+  <id>https://mds08011.github.io/blog/</id>
+  <link rel="self" type="application/atom+xml" href="https://mds08011.github.io/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/"/>
+  <updated>2026-07-30T00:00:00Z</updated>
+  <author><name>Malcolm Smith</name><uri>https://mds08011.github.io/</uri></author>
+  <icon>https://mds08011.github.io/favicon-32x32.png</icon>
+  <entry>
+    <title>Encoding SVG as a Data URI, and Why URL-Encoding Usually Wins</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-07-30/svg-data-uri.html"/>
+    <id>https://mds08011.github.io/blog/2026-07-30/svg-data-uri.html</id>
+    <published>2026-07-30T00:00:00Z</published>
+    <updated>2026-07-30T00:00:00Z</updated>
+    <content type="html">&lt;h2&gt;The Problem&lt;/h2&gt;
+            &lt;p&gt;The &lt;a href="https://mds08011.github.io/tools/svg-sandbox.html"&gt;SVG base64 embedding sandbox&lt;/a&gt; on this site is a static demo with three hardcoded examples. It shows how embedding an SVG (Scalable Vector Graphics file) inside an &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; data URI works and that scripts inside the SVG do not run, but it does not let you convert your own SVG. This companion page, &lt;a href="https://mds08011.github.io/tools/svg-data-uri.html"&gt;SVG Data URI Encoder&lt;/a&gt;, takes an SVG you paste in and gives back ready-to-use data URI strings.&lt;/p&gt;
+
+            &lt;h2&gt;How it works&lt;/h2&gt;
+            &lt;p&gt;Open any &lt;code&gt;.svg&lt;/code&gt; file in a plain text editor, copy the &lt;code&gt;&amp;lt;svg&amp;gt;...&amp;lt;/svg&amp;gt;&lt;/code&gt; markup, and paste it into the page. It renders a live preview through an actual &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; data URI, shows both Base64 and URL-encoded outputs side by side with their byte sizes, and gives you copyable HTML &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; and CSS &lt;code&gt;background-image&lt;/code&gt; snippets. It also adds the required &lt;code&gt;xmlns&lt;/code&gt; attribute if your SVG is missing it (browsers will not render an SVG data URI without it) and can strip comments and extra whitespace first.&lt;/p&gt;
+
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2026-07-30/svg-data-uri.png" alt="The SVG Data URI Encoder showing a sun SVG preview, byte sizes, and encoded outputs" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Example sun SVG encoded both as Base64 and as a shorter URL-encoded data URI.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;h3&gt;Why URL-encoding is usually smaller than Base64&lt;/h3&gt;
+            &lt;p&gt;Base64 is the default encoding most people think of for data URIs, and it turns every 3 bytes into 4 characters (roughly a 33% size increase) [1]. Because SVG files are mostly plain text, leaving the normal characters alone and percent-escaping only the characters a URL cannot contain (the minimal scheme popularized by Yoksel [2]) usually produces a smaller string that is still readable in HTML or CSS. The page shows both sizes so you can see which one is smaller for your file.&lt;/p&gt;
+
+            &lt;details&gt;
+                &lt;summary&gt;A few encoding notes&lt;/summary&gt;
+                &lt;ul&gt;
+                    &lt;li&gt;The Base64 option encodes text as UTF-8 first so SVGs with non-ASCII characters work without breaking &lt;code&gt;btoa&lt;/code&gt;.&lt;/li&gt;
+                    &lt;li&gt;The URL-encoded option swaps double quotes for single quotes (so the URI fits inside double-quoted HTML/CSS attributes), collapses whitespace between tags, and escapes only &lt;code&gt;%#()&amp;lt;&amp;gt;?[\]^`{|}&lt;/code&gt; and newlines [2].&lt;/li&gt;
+                    &lt;li&gt;Scripts inside an SVG do not run when loaded via &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; or CSS &lt;code&gt;url()&lt;/code&gt; (the same behavior shown in the &lt;a href="https://mds08011.github.io/tools/svg-sandbox.html"&gt;sandbox&lt;/a&gt;). Pasting raw &lt;code&gt;&amp;lt;svg&amp;gt;&lt;/code&gt; directly into an HTML document is not sandboxed and can run scripts.&lt;/li&gt;
+                    &lt;li&gt;Data URIs make the most sense for small icons and simple graphics. Larger SVGs bloat the HTML/CSS file and cannot be cached separately by the browser, so linking them as normal files is better.&lt;/li&gt;
+                &lt;/ul&gt;
+            &lt;/details&gt;
+
+            &lt;p&gt;Everything runs locally in your browser (saving your last input in &lt;code&gt;localStorage&lt;/code&gt;). If you want a PNG or JPEG image out of an SVG instead of a data URI, use the &lt;a href="https://mds08011.github.io/tools/svg-render.html"&gt;SVG to JPEG/PNG&lt;/a&gt; page.&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/svg-data-uri.html"&gt;SVG Data URI Encoder&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;h3&gt;References&lt;/h3&gt;
+            &lt;ol&gt;
+                &lt;li&gt;MDN &amp;mdash; Data URLs (the &lt;code&gt;data:&lt;/code&gt; URI scheme and base64). &lt;a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data"&gt;https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;Yoksel &amp;mdash; "URL-encoder for SVG". &lt;a href="https://yoksel.github.io/url-encoder/"&gt;https://yoksel.github.io/url-encoder/&lt;/a&gt;&lt;/li&gt;
+            &lt;/ol&gt;</content>
+  </entry>
+  <entry>
+    <title>Replacing the Granny Knot and Supporting Independent Web Resources</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-07-08/ian-knot-support.html"/>
+    <id>https://mds08011.github.io/blog/2026-07-08/ian-knot-support.html</id>
+    <published>2026-07-08T00:00:00Z</published>
+    <updated>2026-07-08T00:00:00Z</updated>
+    <content type="html">&lt;h2&gt;The Problem&lt;/h2&gt;
+            &lt;p&gt;A lot of people tie an unbalanced "Granny Knot" without realizing it. If your shoelace bow naturally twists so the loops point toward your toes and heel instead of sitting straight across the shoe, that's a Granny Knot, and it comes undone easily [1].&lt;/p&gt;
+            
+            &lt;h2&gt;Ian's Shoelace Site&lt;/h2&gt;
+            &lt;p&gt;Ian Fieggen ("Professor Shoelace") has maintained a hand-coded website about shoelaces for over 20 years. He came up with the "Ian Knot," which is a fast way to tie a standard balanced shoelace bow, and his site walks through it with step-by-step diagrams [2].&lt;/p&gt;
+
+            &lt;iframe width="560" height="315" src="https://www.youtube.com/embed/_O-xaJrao1w" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"&gt;&lt;/iframe&gt;
+
+            &lt;h2&gt;Why I Donated&lt;/h2&gt;
+            &lt;p&gt;I haven't actually switched to tying the Ian Knot myself, but I still sent him a donation. Independent, obscure reference sites like his are a huge part of why the web is useful, and people regularly copy his diagrams and text without credit. He calls it his "Million Dollar Website" because of the opportunity cost of maintaining it for 20+ years (he estimates he has earned less than 1/5 of the Australian minimum wage for the time he's put in) [3]. His support page takes PayPal donations and also lets donors sponsor individual pages to remove Google ads from them [3].&lt;/p&gt;
+
+            &lt;h3&gt;References&lt;/h3&gt;
+            &lt;ul&gt;
+                &lt;li&gt;[1] Granny Knot: &lt;a href="https://www.fieggen.com/shoelace/grannyknot.htm"&gt;https://www.fieggen.com/shoelace/grannyknot.htm&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;[2] Ian Knot: &lt;a href="https://www.fieggen.com/shoelace/ianknot.htm"&gt;https://www.fieggen.com/shoelace/ianknot.htm&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;[3] Support Page: &lt;a href="https://www.fieggen.com/shoelace/support.htm"&gt;https://www.fieggen.com/shoelace/support.htm&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>LaTeX diagram workflow with AI and TikZ</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-07-03/tikz-editor.html"/>
+    <id>https://mds08011.github.io/blog/2026-07-03/tikz-editor.html</id>
+    <published>2026-07-03T00:00:00Z</published>
+    <updated>2026-07-03T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;LaTeX (a plain-text document typesetting system) has a drawing package called TikZ for making diagrams directly in code. Keeping diagrams in plain text is nice for technical reports, but hand-coding coordinates just to line up two boxes is tedious.&lt;/p&gt;
+            
+            &lt;h2&gt;The idea&lt;/h2&gt;
+            &lt;p&gt;I haven't used &lt;a href="https://tikz.dev/editor/" target="_blank" rel="noopener noreferrer"&gt;TikZ Editor&lt;/a&gt; myself yet, so this is mostly a bookmark to try later. The workflow that caught my eye is asking an AI tool to draft the rough TikZ code (nodes, arrows, and general layout) and then pasting that &lt;code&gt;tikzpicture&lt;/code&gt; code into TikZ Editor to fine-tune the positions visually.&lt;/p&gt;
+            
+            &lt;h3&gt;What TikZ Editor does&lt;/h3&gt;
+            &lt;p&gt;It is an open-source visual editor in the browser that lets you drag and resize shapes and arrows on a canvas while updating the coordinates in your &lt;code&gt;\node&lt;/code&gt; and &lt;code&gt;\draw&lt;/code&gt; commands directly, rather than rewriting the whole file into messy generated code. When you are done, you copy the updated TikZ block back into your &lt;code&gt;.tex&lt;/code&gt; file and compile it as usual.&lt;/p&gt;
+            
+            &lt;p&gt;The source code is on &lt;a href="https://github.com/DominikPeters/tikz-editor" target="_blank" rel="noopener noreferrer"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Running QuickJS via WebAssembly</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-06-13/quickjs.html"/>
+    <id>https://mds08011.github.io/blog/2026-06-13/quickjs.html</id>
+    <published>2026-06-13T00:00:00Z</published>
+    <updated>2026-06-13T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;QuickJS is a small, standalone JavaScript engine. Compiled to WebAssembly (WASM, a format for running compiled code inside a web browser), it lets you run untrusted JavaScript snippets in an isolated sandbox that cannot touch the host webpage or its DOM. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/quickjs.html"&gt;QuickJS in WebAssembly&lt;/a&gt; page [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;Type or paste JavaScript into the editor and press &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;Enter&lt;/kbd&gt; (&lt;kbd&gt;Cmd&lt;/kbd&gt; + &lt;kbd&gt;Enter&lt;/kbd&gt; on macOS) or click the run button. It runs the code inside &lt;code&gt;quickjs-emscripten&lt;/code&gt; [3] using &lt;code&gt;vm.evalCodeAsync()&lt;/code&gt;, wires up &lt;code&gt;console.log()&lt;/code&gt; and a synchronous &lt;code&gt;fetch&lt;/code&gt; helper, and stores your current script in the URL hash so you can bookmark or share a snippet [2].&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/quickjs.html"&gt;QuickJS in WebAssembly&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "QuickJS Code Executor". Available: &lt;a href="https://tools.simonwillison.net/quickjs"&gt;https://tools.simonwillison.net/quickjs&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "quickjs.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/quickjs.html"&gt;https://github.com/simonw/tools/blob/main/quickjs.html&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;quickjs-emscripten. Available: &lt;a href="https://github.com/justjake/quickjs-emscripten"&gt;https://github.com/justjake/quickjs-emscripten&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Converting Raster Images to Vector Graphics Locally</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-05-23/image-to-svg.html"/>
+    <id>https://mds08011.github.io/blog/2026-05-23/image-to-svg.html</id>
+    <published>2026-05-23T00:00:00Z</published>
+    <updated>2026-05-23T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;If you want to trace a regular pixel image (like a PNG or JPEG) into a scalable SVG vector graphic without uploading it to an online converter, I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/image-to-svg.html"&gt;Image to SVG&lt;/a&gt; tool [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;Open the page and drop a JPEG or PNG onto the box (or pick a file). It uses the open-source &lt;code&gt;imagetracerjs&lt;/code&gt; JavaScript library [3] to trace the image onto shapes and output an SVG right inside your browser, which you can copy or download.&lt;/p&gt;
+            
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/image-to-svg.html"&gt;Image to SVG&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;hr&gt;
+            &lt;h3&gt;References&lt;/h3&gt;
+            &lt;ol&gt;
+                &lt;li&gt;Simon Willison. "Image to SVG". &lt;a href="https://tools.simonwillison.net/image-to-svg"&gt;https://tools.simonwillison.net/image-to-svg&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;Simon Willison. "image-to-svg.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). &lt;a href="https://github.com/simonw/tools/blob/main/image-to-svg.html"&gt;https://github.com/simonw/tools/blob/main/image-to-svg.html&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;András Jankovics. "imagetracerjs". &lt;a href="https://github.com/jankovicsandras/imagetracerjs"&gt;https://github.com/jankovicsandras/imagetracerjs&lt;/a&gt;&lt;/li&gt;
+            &lt;/ol&gt;</content>
+  </entry>
+  <entry>
+    <title>Stopping HTML5 Videos from Preloading</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-04-26/video-preload-none.html"/>
+    <id>https://mds08011.github.io/blog/2026-04-26/video-preload-none.html</id>
+    <published>2026-04-26T00:00:00Z</published>
+    <updated>2026-04-26T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Quick HTML tip I picked up from Simon Willison's TIL site [1]: by default, browsers often start downloading a video as soon as a page loads, even if nobody clicks play. On a slow connection or a page with large clips, that wastes a lot of bandwidth.&lt;/p&gt;
+            
+            &lt;p&gt;Adding &lt;code&gt;preload="none"&lt;/code&gt; to the HTML &lt;code&gt;&amp;lt;video&amp;gt;&lt;/code&gt; tag tells the browser to hold off on downloading the video until the user clicks play [1].&lt;/p&gt;
+            
+            &lt;p&gt;Put this tag in your HTML page, replacing &lt;code&gt;demonstration.mp4&lt;/code&gt; with your video file path. Adding a &lt;code&gt;poster&lt;/code&gt; image is also useful so visitors see a still thumbnail instead of a blank box before hitting play:&lt;/p&gt;
+            &lt;pre&gt;&lt;code&gt;&amp;lt;video controls preload="none" poster="thumbnail.jpg" src="demonstration.mp4"&amp;gt;&amp;lt;/video&amp;gt;&lt;/code&gt;&lt;/pre&gt;
+
+            &lt;p&gt;Here &lt;code&gt;controls&lt;/code&gt; shows the browser's play/pause bar, &lt;code&gt;src&lt;/code&gt; points to the video file, and &lt;code&gt;preload="none"&lt;/code&gt; stops the browser from fetching the file ahead of time.&lt;/p&gt;
+
+            
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "HTML video that loads when the user clicks play". Available: &lt;a href="https://til.simonwillison.net/html/video-preload-none"&gt;https://til.simonwillison.net/html/video-preload-none&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Rendering SVGs Locally</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-04-04/svg-render.html"/>
+    <id>https://mds08011.github.io/blog/2026-04-04/svg-render.html</id>
+    <published>2026-04-04T00:00:00Z</published>
+    <updated>2026-04-04T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Sometimes you have an SVG (a vector graphic written in XML text) and need a plain PNG or JPEG image to drop into a slide, email, or app that does not accept SVGs. Instead of opening Inkscape or installing ImageMagick, you can convert it in a browser. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/svg-render.html"&gt;SVG to JPEG/PNG&lt;/a&gt; tool [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;Paste your SVG markup into the text box (or drop an &lt;code&gt;.svg&lt;/code&gt; file), set the width, padding, and background color, and download the PNG or JPEG. Under the hood, the page reads the SVG's &lt;code&gt;viewBox&lt;/code&gt; dimensions, draws the SVG onto an HTML5 &lt;code&gt;&amp;lt;canvas&amp;gt;&lt;/code&gt;, and exports the result locally via &lt;code&gt;toDataURL()&lt;/code&gt; [2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2026-04-04/svg-render.png" alt="SVG to JPEG/PNG converter turning SVG markup into a downloadable PNG" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Rendering SVG markup to a downloadable PNG in the browser.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/svg-render.html"&gt;SVG to JPEG/PNG&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "SVG to JPEG/PNG". Available: &lt;a href="https://tools.simonwillison.net/svg-render"&gt;https://tools.simonwillison.net/svg-render&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "svg-render.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/svg-render.html"&gt;https://github.com/simonw/tools/blob/main/svg-render.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Running Tesseract OCR Locally in the Browser</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-03-01/ocr.html"/>
+    <id>https://mds08011.github.io/blog/2026-03-01/ocr.html</id>
+    <published>2026-03-01T00:00:00Z</published>
+    <updated>2026-03-01T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;OCR (Optical Character Recognition) pulls selectable text out of scanned PDFs and screenshots. Most free OCR websites ask you to upload your document to someone else's server. I adapted a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/ocr.html"&gt;Browser OCR&lt;/a&gt; tool [1][2] so the whole thing runs inside your browser.&lt;/p&gt;
+            
+            &lt;p&gt;Open the page and pick a PDF or image file, or paste an image straight from your clipboard (&lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;V&lt;/kbd&gt;, or &lt;kbd&gt;Cmd&lt;/kbd&gt; + &lt;kbd&gt;V&lt;/kbd&gt; on macOS). For PDFs, it uses PDF.js to turn each page into an image first, then runs Tesseract.js (a JavaScript port of the Tesseract OCR engine) locally in your browser to read the text out of it [2]. Simon Willison also wrote a short TIL showing a browser-console Tesseract.js snippet for OCRing images on a webpage [3].&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/ocr.html"&gt;Browser OCR&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "OCR PDFs and images directly in your browser". Available: &lt;a href="https://tools.simonwillison.net/ocr"&gt;https://tools.simonwillison.net/ocr&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "ocr.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/ocr.html"&gt;https://github.com/simonw/tools/blob/main/ocr.html&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "Using Tesseract.js to OCR every image on a page". Available: &lt;a href="https://til.simonwillison.net/javascript/tesseract-ocr-javascript"&gt;https://til.simonwillison.net/javascript/tesseract-ocr-javascript&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>HTML Table Extractor</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-02-08/html-table-extractor.html"/>
+    <id>https://mds08011.github.io/blog/2026-02-08/html-table-extractor.html</id>
+    <published>2026-02-08T00:00:00Z</published>
+    <updated>2026-02-08T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Copying a table from a webpage and pasting it straight into a spreadsheet often mangles the columns and formatting. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/html-table-extractor.html"&gt;HTML Table Extractor&lt;/a&gt; [1][2] on my site as a quick way to pull clean data out of web tables.&lt;/p&gt;
+            
+            &lt;p&gt;Copy a table from a webpage, open &lt;a href="https://mds08011.github.io/tools/html-table-extractor.html"&gt;HTML Table Extractor&lt;/a&gt;, and paste it (&lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;V&lt;/kbd&gt;, or &lt;kbd&gt;Cmd&lt;/kbd&gt; + &lt;kbd&gt;V&lt;/kbd&gt; on macOS) into the input box. The page parses the HTML &lt;code&gt;table&lt;/code&gt;, &lt;code&gt;tr&lt;/code&gt;, and &lt;code&gt;td&lt;/code&gt; elements in your browser and lets you switch tabs to copy clean HTML, Markdown, CSV, TSV, or JSON without sending the pasted data to a server.&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/html-table-extractor.html"&gt;HTML Table Extractor&lt;/a&gt;.&lt;/p&gt;
+            
+            &lt;hr&gt;
+            &lt;h3&gt;References&lt;/h3&gt;
+            &lt;ol&gt;
+                &lt;li&gt;Simon Willison. "HTML Table Extractor". &lt;a href="https://tools.simonwillison.net/html-table-extractor"&gt;https://tools.simonwillison.net/html-table-extractor&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;Simon Willison. "html-table-extractor.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). &lt;a href="https://github.com/simonw/tools/blob/main/html-table-extractor.html"&gt;https://github.com/simonw/tools/blob/main/html-table-extractor.html&lt;/a&gt;&lt;/li&gt;
+            &lt;/ol&gt;</content>
+  </entry>
+  <entry>
+    <title>Reading TIFF Orientation Tags Client-Side</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2026-01-17/tiff-orientation.html"/>
+    <id>https://mds08011.github.io/blog/2026-01-17/tiff-orientation.html</id>
+    <published>2026-01-17T00:00:00Z</published>
+    <updated>2026-01-17T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Phone cameras often save JPEG photos sideways and store a small EXIF orientation tag (TIFF tag &lt;code&gt;0x0112&lt;/code&gt;) telling viewers which way to rotate the picture. When a photo shows up rotated the wrong way in some app, checking that tag usually explains why. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/tiff-orientation.html"&gt;TIFF Orientation Reader&lt;/a&gt; [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;Select or drop a JPEG onto the page. Instead of pulling in an external EXIF library, the script reads the file's bytes directly in your browser using &lt;code&gt;FileReader&lt;/code&gt; and &lt;code&gt;DataView&lt;/code&gt;, locates the EXIF header (&lt;code&gt;Exif\0\0&lt;/code&gt;), checks the byte order (little endian or big endian), and prints the orientation value (for example, Normal or Rotated 90° CW) along with debug output [2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2026-01-17/tiff-orientation.png" alt="Interface showing an orientation value of Normal along with hex debug output" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Parsed TIFF orientation tag and hex debug output.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/tiff-orientation.html"&gt;TIFF Orientation Reader&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "TIFF Orientation Reader". Available: &lt;a href="https://tools.simonwillison.net/tiff-orientation"&gt;https://tools.simonwillison.net/tiff-orientation&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "tiff-orientation.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/tiff-orientation.html"&gt;https://github.com/simonw/tools/blob/main/tiff-orientation.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Preparing Images for Print Client-Side</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-12-06/image-print.html"/>
+    <id>https://mds08011.github.io/blog/2025-12-06/image-print.html</id>
+    <published>2025-12-06T00:00:00Z</published>
+    <updated>2025-12-06T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;When you want to print several photos onto one sheet of paper without firing up a layout program, you can do it right in a browser with CSS print rules. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/image-print.html"&gt;Image Print Layout&lt;/a&gt; [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;Pick or drop one or more images onto the page, choose the grid rows, columns, and fit mode, and click the Print button (or use &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;P&lt;/kbd&gt;, or &lt;kbd&gt;Cmd&lt;/kbd&gt; + &lt;kbd&gt;P&lt;/kbd&gt; on macOS). Behind the scenes, the page updates a CSS &lt;code&gt;&amp;lt;style&amp;gt;&lt;/code&gt; block with &lt;code&gt;@media print&lt;/code&gt; rules so your browser lays the photos out cleanly on the printed page [2]. All images stay in your browser and are never uploaded.&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-12-06/image-print.png" alt="A browser window showing a 2x2 photo grid layout ready for printing" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Photo grid layout prepared for printing.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/image-print.html"&gt;Image Print Layout&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "Photo print layout". Available: &lt;a href="https://tools.simonwillison.net/image-print"&gt;https://tools.simonwillison.net/image-print&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "image-print.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/image-print.html"&gt;https://github.com/simonw/tools/blob/main/image-print.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>A Local SVG Sandbox</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-11-08/svg-sandbox.html"/>
+    <id>https://mds08011.github.io/blog/2025-11-08/svg-sandbox.html</id>
+    <published>2025-11-08T00:00:00Z</published>
+    <updated>2025-11-08T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;SVG (Scalable Vector Graphics) files are XML text under the hood and can contain JavaScript. When you load an SVG inside an HTML &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; tag using a Base64 data URI (embedding the image data directly inside the tag's &lt;code&gt;src&lt;/code&gt; attribute), browsers block any scripts or &lt;code&gt;onclick&lt;/code&gt; handlers inside the SVG from running.&lt;/p&gt;
+            
+            &lt;p&gt;I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/svg-sandbox.html"&gt;SVG Base64 Embedding Sandbox&lt;/a&gt; [1][2] on my site as a quick read-only demo. It shows a few example SVGs embedded in &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt; tags and uses JavaScript's &lt;code&gt;atob()&lt;/code&gt; function to decode and print the raw SVG markup next to each one so you can inspect the source and see that embedded scripts do not fire [2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-11-08/svg-sandbox.png" alt="Rendered SVG examples next to their decoded XML source code" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Example Base64-encoded SVGs alongside their decoded markup.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;If you want to convert your own SVG markup into a data URI (either Base64 or URL-encoded), see the companion &lt;a href="https://mds08011.github.io/tools/svg-data-uri.html"&gt;SVG Data URI Encoder&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/svg-sandbox.html"&gt;SVG Base64 Embedding Sandbox&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "SVG Base64 Embedding Demo". Available: &lt;a href="https://tools.simonwillison.net/svg-sandbox"&gt;https://tools.simonwillison.net/svg-sandbox&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "svg-sandbox.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/svg-sandbox.html"&gt;https://github.com/simonw/tools/blob/main/svg-sandbox.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Generating JavaScript Bookmarklets</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-10-12/bookmarklets.html"/>
+    <id>https://mds08011.github.io/blog/2025-10-12/bookmarklets.html</id>
+    <published>2025-10-12T00:00:00Z</published>
+    <updated>2025-10-12T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;A bookmarklet is a small piece of JavaScript saved as a regular browser bookmark (starting with &lt;code&gt;javascript:&lt;/code&gt; instead of &lt;code&gt;https://&lt;/code&gt;). Unlike a browser extension, it only runs on the current tab when you click it. I put a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/bookmarklets.html"&gt;Bookmarklets&lt;/a&gt; page [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;The page includes a handful of small utilities, such as listing every section anchor (&lt;code&gt;id&lt;/code&gt;) on a page so you can grab deep links, or opening a popup showing the current page's rendered HTML source [2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-10-12/bookmarklets.png" alt="A list of drag-and-drop bookmarklet installation links" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Drag-and-drop bookmarklets with copy buttons.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;To install one on desktop, make sure your browser's bookmarks bar is visible and drag any bookmarklet link from &lt;a href="https://mds08011.github.io/tools/bookmarklets.html"&gt;Bookmarklets&lt;/a&gt; onto the bar. On mobile (or if dragging is awkward), copy the code, create a new bookmark, and paste the &lt;code&gt;javascript:...&lt;/code&gt; line into the bookmark's URL field.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "Bookmarklets Collection". Available: &lt;a href="https://tools.simonwillison.net/bookmarklets"&gt;https://tools.simonwillison.net/bookmarklets&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "bookmarklets.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/bookmarklets.html"&gt;https://github.com/simonw/tools/blob/main/bookmarklets.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Viewing EXIF Data Locally in the Browser</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-09-14/exif.html"/>
+    <id>https://mds08011.github.io/blog/2025-09-14/exif.html</id>
+    <published>2025-09-14T00:00:00Z</published>
+    <updated>2025-09-14T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Photos taken on phones and cameras usually carry hidden EXIF (Exchangeable Image File Format) metadata, including camera settings, timestamps, and often exact GPS (Global Positioning System) coordinates. If you want to check what metadata is inside a photo without uploading it to a third-party website, I adapted a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/exif.html"&gt;EXIF Data Viewer&lt;/a&gt; [1][2].&lt;/p&gt;
+            
+            &lt;p&gt;Drag and drop a JPEG onto the page (or pick one with the file picker). The page reads the file locally in your browser using the &lt;code&gt;exif-js&lt;/code&gt; library (loaded from cdnjs [3]), lists all the EXIF tags it finds, and converts GPS coordinates from Degrees/Minutes/Seconds into regular decimal latitude and longitude [1][2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-09-14/exif.png" alt="A browser window showing extracted GPS coordinates and EXIF metadata from a local photograph" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Extracted GPS coordinates and EXIF tags in the browser.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/exif.html"&gt;EXIF Data Viewer&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "EXIF Data Viewer". Available: &lt;a href="https://tools.simonwillison.net/exif"&gt;https://tools.simonwillison.net/exif&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "exif.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/exif.html"&gt;https://github.com/simonw/tools/blob/main/exif.html&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;exif-js (v2.3.0 via cdnjs). Available: &lt;a href="https://github.com/exif-js/exif-js"&gt;https://github.com/exif-js/exif-js&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Cloning GitHub Issue Labels via CLI</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-08-24/cloning-github-labels.html"/>
+    <id>https://mds08011.github.io/blog/2025-08-24/cloning-github-labels.html</id>
+    <published>2025-08-24T00:00:00Z</published>
+    <updated>2025-08-24T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;If you have a set of GitHub issue labels you like (with their colors and descriptions) and want the same ones in a new repository, retyping them one by one in the GitHub web interface is tedious.&lt;/p&gt;
+            
+            &lt;p&gt;The official GitHub CLI (&lt;code&gt;gh&lt;/code&gt;, GitHub's command-line tool) has a built-in command for this: &lt;code&gt;gh label clone&lt;/code&gt; [1]. It copies all the labels from one repository into another in one shot.&lt;/p&gt;
+
+            &lt;h2&gt;How to run it&lt;/h2&gt;
+            &lt;p&gt;Open a terminal. If you don't already have the GitHub CLI installed, install &lt;code&gt;gh&lt;/code&gt; and sign in first with &lt;code&gt;gh auth login&lt;/code&gt; (you need write access to the destination repository). Then run:&lt;/p&gt;
+            &lt;pre&gt;&lt;code&gt;gh label clone simonw/datasette --repo my-org/my-new-repo&lt;/code&gt;&lt;/pre&gt;
+
+            &lt;p&gt;Replace &lt;code&gt;simonw/datasette&lt;/code&gt; with the repository you want to copy labels &lt;em&gt;from&lt;/em&gt;, and &lt;code&gt;my-org/my-new-repo&lt;/code&gt; with your destination repository. By default, labels that already exist in the destination repo are skipped; add &lt;code&gt;--force&lt;/code&gt; at the end if you want to overwrite them.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;GitHub CLI Manual. "gh label clone". Available: &lt;a href="https://cli.github.com/manual/gh_label_clone"&gt;https://cli.github.com/manual/gh_label_clone&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Client-Side Image Format Conversion to JPEG</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-07-19/image-to-jpeg.html"/>
+    <id>https://mds08011.github.io/blog/2025-07-19/image-to-jpeg.html</id>
+    <published>2025-07-19T00:00:00Z</published>
+    <updated>2025-07-19T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;This is a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/image-to-jpeg.html"&gt;Image to JPEG Converter&lt;/a&gt; [1][2], hosted here so you can convert PNG or WebP images to JPEG right in your browser without uploading files to a web service or installing ImageMagick.&lt;/p&gt;
+            
+            &lt;p&gt;Drop one or more images onto the page (or pick files, or paste from your clipboard), adjust the JPEG quality slider and optional maximum width, and download the converted files. The page uses the browser's built-in HTML5 Canvas (&lt;code&gt;canvas.toDataURL('image/jpeg', quality)&lt;/code&gt;) to redraw and compress each image locally, showing the file size before and after. Because it redraws the pixels onto a fresh canvas, any EXIF camera or GPS metadata on the original image is stripped out along the way.&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-07-19/image-to-jpeg.png" alt="An interface showing an image before and after JPEG compression with file sizes" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Image to JPEG converter showing before and after file sizes.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;Unlike the original single-image version that resized everything down to 800 pixels wide, this copy handles batches of images and leaves the resolution full-size unless you set a max width.&lt;/p&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/image-to-jpeg.html"&gt;Image to JPEG Converter&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "Image to JPEG". Available: &lt;a href="https://tools.simonwillison.net/image-to-jpeg"&gt;https://tools.simonwillison.net/image-to-jpeg&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "image-to-jpeg.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/image-to-jpeg.html"&gt;https://github.com/simonw/tools/blob/main/image-to-jpeg.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Previewing HTML Client-Side</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-06-22/html-preview.html"/>
+    <id>https://mds08011.github.io/blog/2025-06-22/html-preview.html</id>
+    <published>2025-06-22T00:00:00Z</published>
+    <updated>2025-06-22T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;When you just want to test a small snippet of HTML without saving a file and refreshing a browser tab over and over, a side-by-side preview page is handy. I adapted a local copy of Simon Willison's &lt;a href="https://mds08011.github.io/tools/html-preview.html"&gt;HTML Live Preview&lt;/a&gt; [1][2] onto my site.&lt;/p&gt;
+            
+            &lt;p&gt;Type or paste HTML into the text box on the left and it renders on the right inside a sandboxed &lt;code&gt;iframe&lt;/code&gt; (an isolated mini-page inside the browser). Under the hood, it wraps your HTML in a temporary in-memory &lt;code&gt;Blob&lt;/code&gt; URL, waits about 300 ms after you pause typing before updating, and clears old temporary URLs when it refreshes [2]. Nothing is sent to a server.&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-06-22/html-preview.png" alt="A split interface showing raw HTML on the left and its rendered output on the right" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: Side-by-side HTML editor and live preview.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/html-preview.html"&gt;HTML Live Preview&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "HTML Live Preview". Available: &lt;a href="https://tools.simonwillison.net/html-preview"&gt;https://tools.simonwillison.net/html-preview&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "html-preview.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/html-preview.html"&gt;https://github.com/simonw/tools/blob/main/html-preview.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Deleting trash on Trash-1000 on Linux external drives</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-05-31/linux-trash-1000-fix.html"/>
+    <id>https://mds08011.github.io/blog/2025-05-31/linux-trash-1000-fix.html</id>
+    <published>2025-05-31T00:00:00Z</published>
+    <updated>2025-05-31T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;When you delete files on an external drive in Linux, they don't disappear right away. Instead, they get moved into a hidden folder at the root of the drive called &lt;code&gt;.Trash-1000&lt;/code&gt; (the leading dot makes it hidden, and &lt;code&gt;1000&lt;/code&gt; is usually your Linux user ID). Sometimes the permissions on an external drive lock that folder to &lt;code&gt;root&lt;/code&gt; (the administrator account).&lt;/p&gt;
+            
+            &lt;h2&gt;The Problem&lt;/h2&gt;
+            &lt;p&gt;Once &lt;code&gt;.Trash-1000&lt;/code&gt; is owned by root, I couldn't empty it from the regular desktop file manager. Those deleted files kept taking up space on the drive and also showed up as false positives when I ran a duplicate file scanner.&lt;/p&gt;
+            
+            &lt;h2&gt;The Solution&lt;/h2&gt;
+            &lt;p&gt;You have to delete the folder from a terminal instead. Open one (&lt;kbd&gt;Super&lt;/kbd&gt; + &lt;kbd&gt;T&lt;/kbd&gt; in Pop!_OS or &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;Alt&lt;/kbd&gt; + &lt;kbd&gt;T&lt;/kbd&gt; on Ubuntu) and run &lt;code&gt;df -h&lt;/code&gt; or &lt;code&gt;lsblk&lt;/code&gt; first to check the exact path where your external drive is mounted. Then run the command below, replacing &lt;code&gt;mds08011&lt;/code&gt; and &lt;code&gt;Elements&lt;/code&gt; with your own Linux username and drive name:&lt;/p&gt;
+            &lt;pre&gt;&lt;code&gt;sudo rm -rf /media/mds08011/Elements/.Trash-1000&lt;/code&gt;&lt;/pre&gt;
+            
+            &lt;p&gt;&lt;strong&gt;Careful:&lt;/strong&gt; &lt;code&gt;sudo&lt;/code&gt; runs the command as administrator (it will ask for your login password) and &lt;code&gt;rm -rf&lt;/code&gt; permanently deletes that folder and everything inside it with no confirmation and no undo. Double-check the full path before hitting Enter. I ran into a &lt;code&gt;No such file or directory&lt;/code&gt; error at first because I tried &lt;code&gt;/media/Elements/&lt;/code&gt; and forgot my username in the path.&lt;/p&gt;
+            
+            &lt;p&gt;I originally found this fix on AskUbuntu.&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2025-05-31/linux-trash-1000-fix.html#fn1" id="ref1"&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Generating QR Codes with Vanilla JavaScript</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-04-27/qr-code-generator.html"/>
+    <id>https://mds08011.github.io/blog/2025-04-27/qr-code-generator.html</id>
+    <published>2025-04-27T00:00:00Z</published>
+    <updated>2025-04-27T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;I wanted a simple QR code generator that does not send links or WiFi passwords to a third-party server, so I adapted a local copy of Simon Willison's single-file &lt;a href="https://mds08011.github.io/tools/qr-code-generator.html"&gt;QR Code Generator&lt;/a&gt; [1][2].&lt;/p&gt;
+            
+            &lt;p&gt;Open the page, pick a tab (URL/text or WiFi), fill in the fields, and it draws the QR code locally in your browser using the &lt;code&gt;qrcode-generator&lt;/code&gt; JavaScript library (loaded from cdnjs [3]). From there you can copy or download the image. Your WiFi network name (SSID) and password stay in your browser and are never posted to a backend server.&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-04-27/qr-code-generator.png" alt="A QR code displayed in the browser alongside text and styling controls" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: The QR code generator interface.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/qr-code-generator.html"&gt;QR Code Generator&lt;/a&gt;.&lt;/p&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "QR code generator". Available: &lt;a href="https://tools.simonwillison.net/qr-code-generator"&gt;https://tools.simonwillison.net/qr-code-generator&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "qr-code-generator.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/qr-code-generator.html"&gt;https://github.com/simonw/tools/blob/main/qr-code-generator.html&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Arase, K. "qrcode-generator" (v1.4.4 via cdnjs). Available: &lt;a href="https://github.com/kazuhikoarase/qrcode-generator"&gt;https://github.com/kazuhikoarase/qrcode-generator&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>A Vanilla JavaScript Pomodoro Timer</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-03-23/pomodoro.html"/>
+    <id>https://mds08011.github.io/blog/2025-03-23/pomodoro.html</id>
+    <published>2025-03-23T00:00:00Z</published>
+    <updated>2025-03-23T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;A Pomodoro timer is a simple work timer (usually 25 minutes on, followed by a short break). Most web timers require an account or are covered in ads, so I put a local copy of Simon Willison's single-file Pomodoro Timer [1][2] on my site.&lt;/p&gt;
+            
+            &lt;p&gt;To use the &lt;a href="https://mds08011.github.io/tools/pomodoro.html"&gt;Pomodoro Timer&lt;/a&gt;, type a short goal into the text box and click Start (or press &lt;kbd&gt;Space&lt;/kbd&gt; when your cursor is outside the text box). It tracks the countdown using the browser's clock (&lt;code&gt;Date.now()&lt;/code&gt;) and saves your finished sessions in your browser's &lt;code&gt;localStorage&lt;/code&gt; so the log is still there if you refresh the page [2].&lt;/p&gt;
+            
+            &lt;figure&gt;
+                &lt;img src="https://mds08011.github.io/blog/2025-03-23/pomodoro.png" alt="A minimalist timer counting down from 25 minutes, with a log of previous sessions below" loading="lazy"&gt;
+                &lt;figcaption&gt;Figure 1: The Pomodoro timer with the session log below it.&lt;/figcaption&gt;
+            &lt;/figure&gt;
+
+            &lt;p&gt;The tool: &lt;a href="https://mds08011.github.io/tools/pomodoro.html"&gt;Pomodoro Timer&lt;/a&gt;.&lt;/p&gt;
+            
+            &lt;details&gt;
+                &lt;summary&gt;Viewing the raw saved session data&lt;/summary&gt;
+                &lt;p&gt;Past sessions already appear on the page below the timer. If you want to see the raw stored data, open your browser's Developer Tools (&lt;kbd&gt;F12&lt;/kbd&gt;, or &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;Shift&lt;/kbd&gt; + &lt;kbd&gt;I&lt;/kbd&gt; / &lt;kbd&gt;Cmd&lt;/kbd&gt; + &lt;kbd&gt;Option&lt;/kbd&gt; + &lt;kbd&gt;I&lt;/kbd&gt; on macOS), switch to the &lt;strong&gt;Console&lt;/strong&gt; tab on the timer page, and run:&lt;/p&gt;
+                &lt;pre&gt;&lt;code&gt;window.localStorage.getItem('pomodoroSessions')&lt;/code&gt;&lt;/pre&gt;
+            &lt;/details&gt;
+
+            &lt;section&gt;
+                &lt;h3&gt;References&lt;/h3&gt;
+                &lt;ol&gt;
+                    &lt;li&gt;Willison, S. "Pomodoro Timer". Available: &lt;a href="https://tools.simonwillison.net/pomodoro"&gt;https://tools.simonwillison.net/pomodoro&lt;/a&gt;.&lt;/li&gt;
+                    &lt;li&gt;Willison, S. "pomodoro.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). Available: &lt;a href="https://github.com/simonw/tools/blob/main/pomodoro.html"&gt;https://github.com/simonw/tools/blob/main/pomodoro.html&lt;/a&gt;.&lt;/li&gt;
+                &lt;/ol&gt;
+            &lt;/section&gt;</content>
+  </entry>
+  <entry>
+    <title>Scrubbing photo GPS data with ExifCleaner</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-03-02/exifcleaner.html"/>
+    <id>https://mds08011.github.io/blog/2025-03-02/exifcleaner.html</id>
+    <published>2025-03-02T00:00:00Z</published>
+    <updated>2025-03-02T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Most of the time I want GPS coordinates saved on my photos for personal archiving and travel logs. When I'm posting a photo publicly, though, I don't want my location attached to the file. ExifCleaner&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2025-03-02/exifcleaner.html#fn1" id="ref1"&gt;1&lt;/a&gt;&lt;/sup&gt; is the desktop app I use for stripping that out.&lt;/p&gt;
+            
+            &lt;h2&gt;What ExifCleaner does&lt;/h2&gt;
+            &lt;p&gt;Photos store hidden metadata called EXIF data (camera model, date taken, and often exact GPS coordinates). ExifCleaner is a free, open-source program for Windows, macOS, and Linux that removes that metadata. Under the hood it runs ExifTool (a command-line utility), wrapped in a drag-and-drop window so you don't have to touch a terminal.&lt;/p&gt;
+            
+            &lt;h3&gt;How to use it&lt;/h3&gt;
+            &lt;p&gt;Download the installer for your OS from the ExifCleaner site&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2025-03-02/exifcleaner.html#fn1"&gt;1&lt;/a&gt;&lt;/sup&gt;, open the app, and drag your photos onto the window. Everything runs locally on your computer, so nothing is uploaded to a server. One thing to watch out for: ExifCleaner modifies files in place, so make a copy of your photo first if you want to keep the GPS data on your personal original.&lt;/p&gt;
+            
+            &lt;p&gt;The source code is on GitHub.&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2025-03-02/exifcleaner.html#fn2" id="ref2"&gt;2&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Date Calculator</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-02-09/date-calculator.html"/>
+    <id>https://mds08011.github.io/blog/2025-02-09/date-calculator.html</id>
+    <published>2025-02-09T00:00:00Z</published>
+    <updated>2025-02-09T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;Counting the number of days between two calendar dates by hand is easy to mess up, especially when you only want weekdays or weekend days. I adapted a local copy of Simon Willison's Date Calculator [1][2] so I have a plain, ad-free version hosted on my own site.&lt;/p&gt;
+            
+            &lt;p&gt;To use the &lt;a href="https://mds08011.github.io/tools/date-calculator.html"&gt;Date Calculator&lt;/a&gt;, pick a start date and an end date, then choose whether to count all days, business days (Monday through Friday), or weekend days. Everything runs in plain JavaScript in your browser without sending anything to a server.&lt;/p&gt;
+
+            &lt;p&gt;Note: business days only skip Saturdays and Sundays; the tool does not know about holidays.&lt;/p&gt;
+
+            &lt;hr&gt;
+            &lt;h3&gt;References&lt;/h3&gt;
+            &lt;ol&gt;
+                &lt;li&gt;Simon Willison. "Date Calculator". &lt;a href="https://tools.simonwillison.net/date-calculator"&gt;https://tools.simonwillison.net/date-calculator&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;Simon Willison. "date-calculator.html Source Code" (Apache License 2.0, &lt;a href="https://mds08011.github.io/tools/LICENSE-simonw-tools.txt"&gt;local copy&lt;/a&gt;). &lt;a href="https://github.com/simonw/tools/blob/main/date-calculator.html"&gt;https://github.com/simonw/tools/blob/main/date-calculator.html&lt;/a&gt;&lt;/li&gt;
+            &lt;/ol&gt;</content>
+  </entry>
+  <entry>
+    <title>Fixing NTFS/exFAT superblock mount errors on Pop!_OS</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2025-01-18/pop-os-hdd-mount.html"/>
+    <id>https://mds08011.github.io/blog/2025-01-18/pop-os-hdd-mount.html</id>
+    <published>2025-01-18T00:00:00Z</published>
+    <updated>2025-01-18T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;When I plug an external USB hard drive (like a WD Elements) into Pop!_OS and get the error &lt;code&gt;wrong fs type, bad option, bad superblock&lt;/code&gt;, it usually comes down to one of two things: either the drive is NTFS and wasn't safely ejected from Windows (leaving a "dirty flag" set on the filesystem), or the system is missing exFAT support.&lt;/p&gt;
+
+            &lt;p&gt;Both fixes below run in a terminal. On Pop!_OS, open one by pressing &lt;kbd&gt;Super&lt;/kbd&gt; + &lt;kbd&gt;T&lt;/kbd&gt; (the Windows key plus T) or opening &lt;strong&gt;Terminal&lt;/strong&gt; from the applications menu. With the drive plugged in, run &lt;code&gt;lsblk -f&lt;/code&gt; to see its partition name (something like &lt;code&gt;sdb1&lt;/code&gt;) and filesystem type (&lt;code&gt;ntfs&lt;/code&gt; or &lt;code&gt;exfat&lt;/code&gt;). Commands starting with &lt;code&gt;sudo&lt;/code&gt; run with administrator privileges and will ask for your login password without showing characters as you type.&lt;/p&gt;
+
+            &lt;h2&gt;Fix 1: Clearing the dirty flag (NTFS)&lt;/h2&gt;
+            &lt;p&gt;If the drive uses NTFS (the default Windows filesystem) and was unplugged without safely ejecting it, Windows marks it as "dirty" and Linux refuses to mount it. You can clear that flag with &lt;code&gt;ntfsfix&lt;/code&gt; (if the terminal says &lt;code&gt;ntfsfix&lt;/code&gt; isn't found, install it first with &lt;code&gt;sudo apt install ntfs-3g&lt;/code&gt;):&lt;/p&gt;
+            &lt;pre&gt;&lt;code&gt;sudo ntfsfix /dev/sdb1&lt;/code&gt;&lt;/pre&gt;
+            &lt;p&gt;Replace &lt;code&gt;sdb1&lt;/code&gt; with the actual partition name you saw in &lt;code&gt;lsblk -f&lt;/code&gt;.&lt;/p&gt;
+
+            &lt;h2&gt;Fix 2: Installing exFAT support&lt;/h2&gt;
+            &lt;p&gt;If the drive uses exFAT (common on drives shared between Windows and macOS) and Pop!_OS won't mount it, install the exFAT package using &lt;code&gt;apt&lt;/code&gt; (the package manager on Pop!_OS/Ubuntu):&lt;/p&gt;
+            &lt;pre&gt;&lt;code&gt;sudo apt install exfatprogs&lt;/code&gt;&lt;/pre&gt;
+            &lt;p&gt;On older Pop!_OS or Ubuntu releases, the packages were named &lt;code&gt;exfat-fuse&lt;/code&gt; and &lt;code&gt;exfat-utils&lt;/code&gt; instead: &lt;code&gt;sudo apt install exfat-fuse exfat-utils&lt;/code&gt;.&lt;/p&gt;
+            &lt;p&gt;Once the command finishes, unplug the drive and plug it back in. It should mount normally.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Graphic Design Software Recommendations</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2022-01-10/graphic-design.html"/>
+    <id>https://mds08011.github.io/blog/2022-01-10/graphic-design.html</id>
+    <published>2022-01-10T00:00:00Z</published>
+    <updated>2022-01-10T00:00:00Z</updated>
+    <content type="html">&lt;h3&gt;Introduction&lt;/h3&gt;
+
+    &lt;p&gt;Kimberly, I am initially recommending some Free and Open Source (FOSS) graphic design software to you. But hear
+        me out! Unlike the weird-ass software you normally see me using, these are all very established software
+        projects, with large communities, and ample free documentation and help available online.&lt;/p&gt;
+
+    &lt;h3&gt;Inkscape&lt;/h3&gt;
+
+    &lt;p&gt;Inkscape is a popular graphics design software: &lt;a href="https://inkscape.org/"&gt;https://inkscape.org/&lt;/a&gt;
+    &lt;/p&gt;
+
+    &lt;ul&gt;
+        &lt;li&gt;Tutorial Videos on Youtube&lt;/li&gt;
+        &lt;ul&gt;
+            &lt;li&gt;Inkscape Explained Playlist by Nick Saporito (Logos By Nick): &lt;a
+                    href="https://www.youtube.com/playlist?list=PLynG8gQD-n8Byyq30_FOq9ylUFL1nTkGC"&gt;https://www.youtube.com/playlist?list=PLynG8gQD-n8Byyq30_FOq9ylUFL1nTkGC&lt;/a&gt;
+            &lt;/li&gt;
+            &lt;ul&gt;
+                &lt;li&gt;This is a good overview of what is possible in Inkscape&lt;/li&gt;
+                &lt;li&gt;Nick does a thorough job of explaining what each tool does. I also like that he gets into the
+                    specifics of he does a good job of explaining specifically what button to push and why during each
+                    stage of the work.&lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;li&gt;Inkscape Beginner Tutorials Playlist by Nick Saporito (Logos By Nick): &lt;a
+                    href="https://www.youtube.com/playlist?list=PLynG8gQD-n8BMplEVZVsoYlaRgqzG1qc4"&gt;https://www.youtube.com/playlist?list=PLynG8gQD-n8BMplEVZVsoYlaRgqzG1qc4&lt;/a&gt;
+            &lt;/li&gt;
+            &lt;ul&gt;
+                &lt;li&gt;In contrast with the first playlist, these videos get a bit more specific and show you how to make
+                    specific graphic examples, while still being tailored to beginners.&lt;/li&gt;
+            &lt;/ul&gt;
+            &lt;li&gt;Inkscape Beginner's Guide Playlist by PhotosAdvanced2: &lt;a
+                    href="https://www.youtube.com/playlist?list=PL534205D85E494E80"&gt;https://www.youtube.com/playlist?list=PL534205D85E494E80&lt;/a&gt;
+            &lt;/li&gt;
+            &lt;ul&gt;
+                &lt;li&gt;This is another long playlist of step-by-step beginner tutorials. I find them to be a bit less
+                    polished than Nick's videos but still good.&lt;/li&gt;
+            &lt;/ul&gt;
+        &lt;/ul&gt;
+        &lt;li&gt;Places to seek help from other users&lt;/li&gt;
+        &lt;ul&gt;
+            &lt;li&gt;Official Inkscape Forum: &lt;a href="https://inkscape.org/forums/"&gt;https://inkscape.org/forums/&lt;/a&gt;&lt;/li&gt;
+            &lt;li&gt;Inkscape Reddit Page: &lt;a
+                    href="https://old.reddit.com/r/Inkscape/"&gt;https://old.reddit.com/r/Inkscape/&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+        &lt;li&gt;Inkscape.org "Learning" resources. These are mostly written/text tutorials but well made and walk through
+            the steps.&lt;a href="https://inkscape.org/learn/"&gt;https://inkscape.org/learn/&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;Written HTML book/manual (can browse online): &lt;a
+                href="http://tavmjong.free.fr/INKSCAPE/MANUAL/html/"&gt;http://tavmjong.free.fr/INKSCAPE/MANUAL/html/&lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;Official documentation which can be browsed online, downloaded as a PDF, or ebook. This can get a bit
+            technical: &lt;a
+                href="https://inkscape-manuals.readthedocs.io/en/latest/"&gt;https://inkscape-manuals.readthedocs.io/en/latest/&lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;Keyboard Shortcut Cheatsheet: &lt;a
+                href="https://inkscape.org/doc/keys.html"&gt;https://inkscape.org/doc/keys.html&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;Inkscape FAQs: &lt;a href="https://inkscape.org/learn/faq/"&gt;https://inkscape.org/learn/faq/&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;Inkscape Tutorials: &lt;a href="https://inkscape.org/learn/tutorials/"&gt;https://inkscape.org/learn/tutorials/&lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;Glossary of Inkscape terms (to look up something specific you may come across): &lt;a
+                href="https://wiki.inkscape.org/wiki/Inkscape_glossary"&gt;https://wiki.inkscape.org/wiki/Inkscape_glossary&lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li&gt;Galley of resources/templates on inkscape.org (there are plenty more on other websites): &lt;a
+                href="https://inkscape.org/gallery/"&gt;https://inkscape.org/gallery/&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;h3&gt;GIMP&lt;/h3&gt;
+    &lt;p&gt;GNU Image Manipulation Program (GIMP) - &lt;a href="https://www.gimp.org/"&gt;https://www.gimp.org/&lt;/a&gt; - is another
+        piece of free and open software popular in graphic design. This is typically more for editing photos (and other
+        "raster" images). At a high level you can think of Inkscape as an alternative to Illistrator, and GIMP as an
+        alternative to Photoshop.&lt;/p&gt;
+
+    &lt;p&gt;It is more complicated than that, and I would like to revisit this when I have time, but in the meantime I will
+        punt explaining the differences to Nick Saporito: &lt;a
+            href="https://logosbynick.com/inkscape-vs-gimp-complete-comparison/"&gt;https://logosbynick.com/inkscape-vs-gimp-complete-comparison/&lt;/a&gt;
+    &lt;/p&gt;
+
+    &lt;h3&gt;Krita&lt;/h3&gt;
+
+    &lt;p&gt;If you'd like to get into free-form digital painting, Krita (&lt;a
+            href="https://krita.org/en/"&gt;https://krita.org/en/&lt;/a&gt;) is more suited to that. I have never used this
+        program myself but have heard good things.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>TexLive Installation</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2021-09-12/texlive-install.html"/>
+    <id>https://mds08011.github.io/blog/2021-09-12/texlive-install.html</id>
+    <published>2021-09-12T00:00:00Z</published>
+    <updated>2021-09-12T00:00:00Z</updated>
+    <content type="html">&lt;h5&gt;September 12, 2021&lt;br&gt;Updated January 08, 2022&lt;/h5&gt;
+
+    &lt;p&gt;This post details installing TexLive on PopOS (and likely also matches installation on Ubuntu/Debian).&lt;/p&gt;
+
+    &lt;p&gt;I followed the instructions on the official TeX User Group (TUG) pages.&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2021-09-12/texlive-install.html#fn1" id="ref1"&gt;1&lt;/a&gt;&lt;/sup&gt;
+        Installing via an apt (i.e. &lt;code&gt;sudo apt install texlive-base&lt;/code&gt;) is easier but various sites recommend
+        downloading TexLive directly from TUG. This is mostly due to precautions for those wanting the most up to date
+        and lightest install without extra packages.&lt;/p&gt;
+
+    &lt;p&gt;I chose to install following the official "Quick Install" Instructions, rather than an Ubuntu repository.&lt;sup&gt;&lt;a
+                href="https://mds08011.github.io/blog/2021-09-12/texlive-install.html#fn2" id="ref2"&gt;2&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;
+
+    &lt;p&gt;Change directories to the install folder &lt;code&gt;cd Downloads/install-tl-20210911&lt;/code&gt;&lt;/p&gt;
+
+    &lt;p&gt;I have read that should be possible to install without root access but I was having trouble and was getting
+        errors telling me that I could not write to the default directories. I caved and installed with root access, the
+        downside is that I will need to use &lt;code&gt;sudo&lt;/code&gt; for future tlmgr package installations.&lt;/p&gt;
+
+    &lt;p&gt;I needed to install perl-tk to use the Graphical User Interface (GUI) installers
+        &lt;code&gt;sudo apt install perl-tk&lt;/code&gt;
+    &lt;/p&gt;
+
+    &lt;p&gt;&lt;code&gt;sudo perl install-tl&lt;/code&gt;&lt;/p&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:100%" src='https://mds08011.github.io/blog/2021-09-12/texlive-options.png'
+            alt='Installation options for install-tl' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            Installation options for install-tl
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:100%" src='https://mds08011.github.io/blog/2021-09-12/paths.png'
+            alt='Installation options for install-tl' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            Default directories and paths.
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;
+
+    &lt;p&gt;Multiple options are available in the text installer.&lt;/p&gt;
+
+    &lt;p&gt;I selected the option to install with letter/8.5"x11" as the default paper size by choosing &lt;code&gt;o&lt;/code&gt; and
+        following the instructions later option &lt;code&gt;p&lt;/code&gt;.&lt;/p&gt;
+
+    &lt;p&gt;I also selected to create symlinks to standard directories. This will configure some of the background settings
+        such as PATH which can be tricky to setup by hand.&lt;/p&gt;
+
+    &lt;p&gt; Navigate back out to the main screen (return with &lt;code&gt;r&lt;/code&gt; ) and press &lt;code&gt;i&lt;/code&gt; to install TexLive.
+        Note that this involves many packages and may take a while.&lt;/p&gt;
+
+
+    &lt;p&gt;I followed&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2021-09-12/texlive-install.html#fn3" id="ref3"&gt;3&lt;/a&gt;&lt;/sup&gt; steps to use the tlmgr gui installer as root rather than
+        messing with ENV variables manually. To do this, the command needs to be executed with the full path to TexLive
+        binaries&lt;/p&gt;
+
+    &lt;ol&gt;
+        &lt;li&gt;&lt;code&gt;sudo /usr/local/texlive/2021/bin/x86_64-linux/tlmgr gui&lt;/code&gt;&lt;/li&gt;
+        &lt;li&gt;Select Actions-&gt;Handle symlinks in system dirs&lt;/li&gt;
+        &lt;li&gt;Select Update symbolic links&lt;/li&gt;
+    &lt;/ol&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:100%" src='https://mds08011.github.io/blog/2021-09-12/tlmgr-gui.png'
+            alt='GUI installation of tlmgr' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            GUI Installer for tlmgr
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:100%" src='https://mds08011.github.io/blog/2021-09-12/sys-check.png'
+            alt='Latextools system check status output' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            Running a check with LatexTools extension in Sublime Text.
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;
+
+    &lt;p&gt;Things appear to be in working order and I successfully compiled a document to PDF to test. In the future, when
+        coming across new packages which were not included with the initial install, the command
+        &lt;code&gt;sudo tlmgr install [pkgname]&lt;/code&gt; will be used&lt;sup&gt;&lt;a href="https://mds08011.github.io/blog/2021-09-12/texlive-install.html#fn4" id="ref4"&gt;4&lt;/a&gt;&lt;/sup&gt;. As well as
+        &lt;code&gt;sudo tlmgr update --all&lt;/code&gt; to update installed packages
+    &lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Bangalore</title>
+    <link rel="alternate" type="text/html" href="https://mds08011.github.io/blog/2015-06-04/bangalore.html"/>
+    <id>https://mds08011.github.io/blog/2015-06-04/bangalore.html</id>
+    <published>2015-06-04T00:00:00Z</published>
+    <updated>2015-06-04T00:00:00Z</updated>
+    <content type="html">&lt;p&gt;As many know, I was in Bangalore from May 16 to June 1 as part of a UMN course. We toured many socially-oriented
+        organizations and current issues the city faces. Our class kept a blog which can be found here: &lt;a
+            href="http://blog.lib.umn.edu/itcomm/learningabroad/2015_global_seminars/india_2015/"&gt;http://blog.lib.umn.edu/itcomm/learningabroad/2015_global_seminars/india_2015/&lt;/a&gt;
+    &lt;/p&gt;
+
+    &lt;p&gt;I’m relying on this blog because I only have two pictures on my camera; only one of which was taken by me…&lt;/p&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:50%" src='https://mds08011.github.io/blog/2015-06-04/wpid-20150529_071717.jpg'
+            alt='View from the Bangalore to Mysore ride.' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            Despite having nice reserved seats, us nutty Americans spent pretty much the entire ride standing and
+            hanging out the doors.
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;
+
+    &lt;figure&gt;
+        &lt;img style="display: block; margin-left: auto; margin-right: auto; width:100%" src='https://mds08011.github.io/blog/2015-06-04/wpid-20150529_071833.jpg'
+            alt='View from the Bangalore to Mysore ride.' /&gt;
+        &lt;figcaption style="text-align:center"&gt;
+            View from the Bangalore to Mysore ride.
+        &lt;/figcaption&gt;
+    &lt;/figure&gt;</content>
+  </entry>
+</feed>
